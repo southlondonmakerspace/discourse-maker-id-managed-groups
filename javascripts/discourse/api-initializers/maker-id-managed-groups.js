@@ -5,9 +5,9 @@ const ICON =
   '<svg class="maker-id-managed__icon" viewBox="0 0 512 512" width="1em" height="1em" aria-hidden="true" focusable="false">' +
   '<path fill="currentColor" d="M256 80c-47 0-90 19-121 50l-23-23c-5-5-14-1-14 6v85c0 5 4 9 9 9h85c7 0 11-9 6-14l-30-30c21-21 49-33 88-33 56 0 104 36 121 87l47-13C417 132 342 80 256 80zm146 217c-21 21-49 33-88 33-56 0-104-36-121-87l-47 13c20 70 95 122 168 122 47 0 90-19 121-50l23 23c5 5 14 1 14-6v-85c0-5-4-9-9-9h-85c-7 0-11 9-6 14l30 30z"/></svg>';
 
-const VERSION = "1.6.1";
+const VERSION = "1.7.0";
 const CACHE_KEY = "maker-id-managed-groups";
-const CACHE_MS = 10 * 60 * 1000;
+const CACHE_MS = 2 * 60 * 1000;
 
 // Controls hidden behind the alert on a managed group's page.
 const CONTROLS =
@@ -26,7 +26,7 @@ export default apiInitializer((api) => {
   const checked = new Set();
   let endpointMissing = false;
   let lastFetch = 0;
-  let scimIds = null;
+  let verifiedPath = null;
   let scanning = false;
   let unlocked = false;
 
@@ -56,7 +56,7 @@ export default apiInitializer((api) => {
   };
 
   const refresh = async () => {
-    if (endpointMissing || Date.now() - lastFetch < 60000) {
+    if (endpointMissing || Date.now() - lastFetch < 15000) {
       return;
     }
     lastFetch = Date.now();
@@ -90,7 +90,12 @@ export default apiInitializer((api) => {
     if (current) {
       wanted.add(current);
     }
-    const todo = [...wanted].filter((n) => !checked.has(n.toLowerCase()));
+    // A group's own page is always rechecked once per visit, so a group linked a moment
+    // ago shows up. Others are rechecked when the cache expires.
+    const recheckCurrent = current && verifiedPath !== window.location.pathname;
+    const todo = [...wanted].filter(
+      (n) => (recheckCurrent && n === current) || !checked.has(n.toLowerCase())
+    );
     if (!todo.length) {
       return;
     }
@@ -98,14 +103,13 @@ export default apiInitializer((api) => {
     scanning = true;
     const startPath = window.location.pathname;
     try {
-      if (!scimIds) {
-        const list = await ajax("/associated_groups.json");
-        scimIds = new Set(
-          (list.associated_groups || [])
-            .filter((g) => g.provider_name === "scim")
-            .map((g) => g.id)
-        );
-      }
+      // Fetched fresh every scan: a newly linked group has a new associated group id.
+      const list = await ajax("/associated_groups.json");
+      const scimIds = new Set(
+        (list.associated_groups || [])
+          .filter((g) => g.provider_name === "scim")
+          .map((g) => g.id)
+      );
 
       for (const name of todo) {
         if (window.location.pathname !== startPath) {
@@ -118,6 +122,8 @@ export default apiInitializer((api) => {
             const linked = detail.group?.associated_group_ids || [];
             if (linked.some((id) => scimIds.has(id))) {
               names.add(name.toLowerCase());
+            } else {
+              names.delete(name.toLowerCase());
             }
             checked.add(name.toLowerCase());
             break;
@@ -136,6 +142,7 @@ export default apiInitializer((api) => {
       }
     } catch {
       // No admin data available: show nothing.
+      verifiedPath = startPath;
     } finally {
       scanning = false;
     }
