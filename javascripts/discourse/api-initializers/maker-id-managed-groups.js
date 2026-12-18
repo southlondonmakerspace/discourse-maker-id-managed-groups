@@ -136,6 +136,9 @@ export default apiInitializer((api) => {
     } finally {
       scanning = false;
     }
+
+    // Cards loaded while this scan ran (infinite scroll) still need checking.
+    decorate();
   };
 
   const makeBadge = (extraClass) => {
