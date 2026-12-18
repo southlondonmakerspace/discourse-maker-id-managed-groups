@@ -26,3 +26,48 @@
 .maker-id-managed--card ~ .group-membership-button {
   display: none;
 }
+
+// Alert on a managed group's page.
+.maker-id-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: 0.75em 0;
+  padding: 0.75em 1em;
+  border-left: 4px solid var(--tertiary);
+  border-radius: var(--d-border-radius);
+  background: var(--tertiary-very-low);
+  color: var(--primary);
+
+  > .maker-id-managed__icon {
+    flex: 0 0 auto;
+    color: var(--tertiary);
+    font-size: var(--font-up-2);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 0.15em;
+  }
+
+  &__toggle {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+}
+
+// Manual controls are hidden until someone clicks Edit anyway.
+body.maker-id-locked {
+  .group-members-manage,
+  .group-member-dropdown,
+  .group-members-actions .bulk-select,
+  .group-details-button .btn-danger {
+    display: none !important;
+  }
+}
+
+body.maker-id-locked-membership .user-content form.groups-form {
+  display: none !important;
+}

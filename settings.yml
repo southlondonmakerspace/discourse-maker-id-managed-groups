@@ -10,3 +10,23 @@ show_on_group_page:
   type: bool
   default: true
   description: "Also show the badge beside the group name on the group's own page."
+lock_controls:
+  type: bool
+  default: true
+  description: "On a managed group's page, hide the manual membership controls (Add Users, Invite, member menu, bulk select, Delete, and the membership settings) behind an alert with an Edit anyway button."
+alert_title:
+  type: string
+  default: "Membership is managed by Maker ID."
+  description: "Bold heading of the alert shown on managed groups."
+alert_text:
+  type: string
+  default: "Changes made here will be overwritten the next time Maker ID syncs. Make changes in Maker ID instead."
+  description: "Text of the alert shown on managed groups."
+unlock_button_text:
+  type: string
+  default: "Edit anyway"
+  description: "Button that reveals the hidden controls."
+lock_button_text:
+  type: string
+  default: "Hide controls"
+  description: "Button that hides the controls again."
