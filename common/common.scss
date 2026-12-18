@@ -16,10 +16,18 @@
   }
 }
 
-// On group cards the pill sits under the @handle; Closed / Member / Join stay as they are.
-.maker-id-managed--card {
+// On group cards the pill shares the bottom row with the Closed / Member / Join label,
+// on the right, so card heights and the label stay as they were.
+.group-membership:has(> .maker-id-managed--card) {
   display: flex;
-  margin-top: 0.4em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.maker-id-managed--card {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 // Alert on a managed group's page.
