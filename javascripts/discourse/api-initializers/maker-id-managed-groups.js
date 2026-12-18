@@ -159,6 +159,27 @@ export default apiInitializer((api) => {
     }
   };
 
+  // On the Members tab the alert sits just above the filter box; on other tabs it
+  // sits under the group header. Returns false when the page has no anchor yet.
+  const placeAlert = (alert) => {
+    const actions = document.querySelector(".group-members-actions");
+    if (actions) {
+      if (alert.nextElementSibling !== actions) {
+        actions.insertAdjacentElement("beforebegin", alert);
+      }
+      return true;
+    }
+
+    const info = document.querySelector(".group-info");
+    if (info) {
+      if (alert.previousElementSibling !== info) {
+        info.insertAdjacentElement("afterend", alert);
+      }
+      return true;
+    }
+    return false;
+  };
+
   const syncAlert = (isManagedPage) => {
     const hasControls = !!document.querySelector(CONTROLS);
     const show = settings.lock_controls && isManagedPage && hasControls;
@@ -177,10 +198,6 @@ export default apiInitializer((api) => {
     }
 
     if (!alert) {
-      const info = document.querySelector(".group-info");
-      if (!info) {
-        return;
-      }
       alert = document.createElement("div");
       alert.className = "maker-id-alert";
       alert.setAttribute("role", "status");
@@ -203,7 +220,11 @@ export default apiInitializer((api) => {
       });
 
       alert.append(text, button);
-      info.insertAdjacentElement("afterend", alert);
+    }
+
+    if (!placeAlert(alert)) {
+      alert.remove();
+      return;
     }
 
     alert.querySelector(".maker-id-alert__toggle").textContent = unlocked
