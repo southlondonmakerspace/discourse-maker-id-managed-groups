@@ -1,0 +1,3 @@
+en:
+  theme_metadata:
+    description: "Shows a Managed by Maker ID badge on groups whose membership is synced over SCIM."

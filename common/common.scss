@@ -1,0 +1,28 @@
+.maker-id-managed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  width: fit-content;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  background: var(--tertiary-very-low);
+  color: var(--tertiary);
+  font-size: var(--font-down-1);
+  font-weight: 600;
+  line-height: 1.4;
+
+  &__icon {
+    flex: 0 0 auto;
+  }
+
+  // Group page: sits on its own line under the @handle, flush left.
+  &--page {
+    display: flex;
+    margin: 0.4em 0 0;
+  }
+}
+
+// Hide the stock Closed / Join label next to our badge on group cards.
+.maker-id-managed--card ~ .group-membership-button {
+  display: none;
+}

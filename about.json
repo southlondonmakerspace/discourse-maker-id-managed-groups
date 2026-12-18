@@ -1,0 +1,11 @@
+{
+  "name": "Maker ID Managed Groups",
+  "about_url": "https://github.com/southlondonmakerspace",
+  "license_url": null,
+  "component": true,
+  "minimum_discourse_version": "3.4.0",
+  "authors": "Makerspace systems",
+  "assets": {},
+  "color_schemes": {},
+  "modifiers": {}
+}
