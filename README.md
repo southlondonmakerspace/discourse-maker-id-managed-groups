@@ -1,6 +1,6 @@
 # Maker ID Managed Groups
 
-A Discourse theme component that marks groups whose membership is synced from Maker ID (SCIM). On the groups page the "Closed" or "Join" label is replaced with a sync icon and "Managed by Maker ID".
+A Discourse theme component that marks groups whose membership is synced from Maker ID (SCIM). On the groups page each managed group card gets a sync icon pill, "Managed by Maker ID", under its @handle. The Closed, Member or Join label is left as it is.
 
 ## How it finds managed groups
 

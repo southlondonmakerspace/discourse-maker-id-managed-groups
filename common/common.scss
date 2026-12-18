@@ -16,9 +16,10 @@
   }
 }
 
-// Hide the stock Closed / Join label next to our badge on group cards.
-.maker-id-managed--card ~ .group-membership-button {
-  display: none;
+// On group cards the pill sits under the @handle; Closed / Member / Join stay as they are.
+.maker-id-managed--card {
+  display: flex;
+  margin-top: 0.4em;
 }
 
 // Alert on a managed group's page.
