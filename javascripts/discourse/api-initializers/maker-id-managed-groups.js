@@ -5,58 +5,23 @@ const ICON =
   '<svg class="maker-id-managed__icon" viewBox="0 0 512 512" width="1em" height="1em" aria-hidden="true" focusable="false">' +
   '<path fill="currentColor" d="M256 80c-47 0-90 19-121 50l-23-23c-5-5-14-1-14 6v85c0 5 4 9 9 9h85c7 0 11-9 6-14l-30-30c21-21 49-33 88-33 56 0 104 36 121 87l47-13C417 132 342 80 256 80zm146 217c-21 21-49 33-88 33-56 0-104-36-121-87l-47 13c20 70 95 122 168 122 47 0 90-19 121-50l23 23c5 5 14 1 14-6v-85c0-5-4-9-9-9h-85c-7 0-11 9-6 14l30 30z"/></svg>';
 
-const VERSION = "1.7.0";
-const CACHE_KEY = "maker-id-managed-groups";
-const CACHE_MS = 2 * 60 * 1000;
+const VERSION = "1.8.0";
 
 // Controls hidden behind the alert on a managed group's page.
 const CONTROLS =
   ".group-members-manage, .group-member-dropdown, .group-details-button .btn-danger, form.groups-form";
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export default apiInitializer((api) => {
-  // Source 1 (everyone): names from the discourse-scim plugin endpoint, which already
-  // respects group visibility. Source 2 (admins only, when the endpoint is missing):
-  // work it out from Discourse's own associated group data, slowly, because Discourse
-  // rate limits one request per group.
+  // Names come from the discourse-scim plugin endpoint, which already respects group
+  // visibility, so everyone sees the same badges they are allowed to see.
   document.body.dataset.makerIdManaged = VERSION;
 
   let names = new Set();
-  const checked = new Set();
-  let endpointMissing = false;
   let lastFetch = 0;
-  let verifiedPath = null;
-  let scanning = false;
   let unlocked = false;
 
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached && Date.now() - cached.at < CACHE_MS) {
-      names = new Set(cached.names);
-      cached.checked.forEach((n) => checked.add(n));
-    }
-  } catch {
-    // Storage unavailable: start empty.
-  }
-
-  const save = () => {
-    try {
-      sessionStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({
-          at: Date.now(),
-          names: [...names],
-          checked: [...checked],
-        })
-      );
-    } catch {
-      // Ignore.
-    }
-  };
-
   const refresh = async () => {
-    if (endpointMissing || Date.now() - lastFetch < 15000) {
+    if (Date.now() - lastFetch < 15000) {
       return;
     }
     lastFetch = Date.now();
@@ -65,90 +30,13 @@ export default apiInitializer((api) => {
       names = new Set((result.groups || []).map((n) => n.toLowerCase()));
       decorate();
     } catch {
-      endpointMissing = true;
-      decorate();
+      // Endpoint unavailable: keep the last list and try again on the next page view.
     }
   };
 
   const currentGroupName = () => {
     const match = window.location.pathname.match(/^\/g\/([^/]+)/);
     return match ? decodeURIComponent(match[1]) : null;
-  };
-
-  const adminScan = async () => {
-    const user = api.getCurrentUser();
-    if (!endpointMissing || !user?.admin || scanning) {
-      return;
-    }
-
-    const wanted = new Set(
-      [...document.querySelectorAll(".group-box[data-group-name]")].map(
-        (box) => box.dataset.groupName
-      )
-    );
-    const current = currentGroupName();
-    if (current) {
-      wanted.add(current);
-    }
-    // A group's own page is always rechecked once per visit, so a group linked a moment
-    // ago shows up. Others are rechecked when the cache expires.
-    const recheckCurrent = current && verifiedPath !== window.location.pathname;
-    const todo = [...wanted].filter(
-      (n) => (recheckCurrent && n === current) || !checked.has(n.toLowerCase())
-    );
-    if (!todo.length) {
-      return;
-    }
-
-    scanning = true;
-    const startPath = window.location.pathname;
-    try {
-      // Fetched fresh every scan: a newly linked group has a new associated group id.
-      const list = await ajax("/associated_groups.json");
-      const scimIds = new Set(
-        (list.associated_groups || [])
-          .filter((g) => g.provider_name === "scim")
-          .map((g) => g.id)
-      );
-
-      for (const name of todo) {
-        if (window.location.pathname !== startPath) {
-          break; // Left the page: unchecked groups are picked up next visit.
-        }
-
-        for (let attempt = 0; attempt < 5; attempt++) {
-          try {
-            const detail = await ajax(`/g/${encodeURIComponent(name)}.json`);
-            const linked = detail.group?.associated_group_ids || [];
-            if (linked.some((id) => scimIds.has(id))) {
-              names.add(name.toLowerCase());
-            } else {
-              names.delete(name.toLowerCase());
-            }
-            checked.add(name.toLowerCase());
-            break;
-          } catch (e) {
-            // Rate limited: wait it out and try the same group again.
-            await sleep(e?.jqXHR?.status === 429 ? 5000 : 500);
-            if (attempt === 4) {
-              checked.add(name.toLowerCase());
-            }
-          }
-        }
-
-        save();
-        decorate();
-        await sleep(400);
-      }
-    } catch {
-      // No admin data available: show nothing.
-      verifiedPath = startPath;
-    } finally {
-      scanning = false;
-    }
-
-    // Cards loaded while this scan ran (infinite scroll) still need checking.
-    decorate();
   };
 
   const makeBadge = (extraClass) => {
@@ -255,8 +143,6 @@ export default apiInitializer((api) => {
   };
 
   function decorate() {
-    adminScan();
-
     // Groups index: pill on the bottom row, opposite the Closed / Member / Join label.
     document.querySelectorAll(".group-box[data-group-name]").forEach((box) => {
       const holder = box.querySelector(".group-membership");

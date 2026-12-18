@@ -4,8 +4,7 @@ A Discourse theme component that marks groups whose membership is synced from Ma
 
 ## How it finds managed groups
 
-1. **Everyone:** it reads `GET /scim-managed-groups.json`, added to the discourse-scim plugin in southlondonmakerspace/discourse-scim#5. The list only contains groups the viewer can already see.
-2. **Admins, fallback:** if that endpoint is missing, it checks each group's `associated_group_ids` against the SCIM entries in `/associated_groups.json`. Discourse rate limits one request per group, so this runs slowly (one group every 0.4 seconds, waiting out any 429), caches results for two minutes in sessionStorage and always rechecks a group when you open its own page, and members see no badge until the plugin endpoint is deployed.
+It reads `GET /scim-managed-groups.json`, added to the discourse-scim plugin in southlondonmakerspace/discourse-scim#5. The list only contains groups the viewer can already see. If the endpoint cannot be read, the last list is kept and it is tried again on the next page view.
 
 ## Hiding manual controls
 
