@@ -62,6 +62,8 @@ body.maker-id-locked {
   }
 }
 
+// The membership settings stay visible but greyed out and unclickable (set inert in JS).
 body.maker-id-locked-membership .user-content form.groups-form {
-  display: none !important;
+  opacity: 0.5;
+  user-select: none;
 }

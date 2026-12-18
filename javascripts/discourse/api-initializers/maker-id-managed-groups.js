@@ -5,6 +5,7 @@ const ICON =
   '<svg class="maker-id-managed__icon" viewBox="0 0 512 512" width="1em" height="1em" aria-hidden="true" focusable="false">' +
   '<path fill="currentColor" d="M256 80c-47 0-90 19-121 50l-23-23c-5-5-14-1-14 6v85c0 5 4 9 9 9h85c7 0 11-9 6-14l-30-30c21-21 49-33 88-33 56 0 104 36 121 87l47-13C417 132 342 80 256 80zm146 217c-21 21-49 33-88 33-56 0-104-36-121-87l-47 13c20 70 95 122 168 122 47 0 90-19 121-50l23 23c5 5 14 1 14-6v-85c0-5-4-9-9-9h-85c-7 0-11 9-6 14l30 30z"/></svg>';
 
+const VERSION = "1.5.2";
 const CACHE_KEY = "maker-id-managed-groups";
 const CACHE_MS = 10 * 60 * 1000;
 
@@ -19,6 +20,8 @@ export default apiInitializer((api) => {
   // respects group visibility. Source 2 (admins only, when the endpoint is missing):
   // work it out from Discourse's own associated group data, slowly, because Discourse
   // rate limits one request per group.
+  document.body.dataset.makerIdManaged = VERSION;
+
   let names = new Set();
   const checked = new Set();
   let endpointMissing = false;
@@ -162,11 +165,19 @@ export default apiInitializer((api) => {
     }
   };
 
-  // On the Members tab the alert sits just above the filter box; on other tabs it
-  // sits under the group header. Returns false when the page has no anchor yet.
+  // On the Members tab the alert sits just above the filter box and stays hidden until
+  // that box exists, so it never flashes under the header first. On other tabs it sits
+  // under the group header. Returns false when there is nowhere to put it yet.
   const placeAlert = (alert) => {
-    const actions = document.querySelector(".group-members-actions");
-    if (actions) {
+    const onMembersTab = /^\/g\/[^/]+(\/members)?\/?$/.test(
+      window.location.pathname
+    );
+
+    if (onMembersTab) {
+      const actions = document.querySelector(".group-members-actions");
+      if (!actions) {
+        return false;
+      }
       if (alert.nextElementSibling !== actions) {
         actions.insertAdjacentElement("beforebegin", alert);
       }
@@ -174,13 +185,13 @@ export default apiInitializer((api) => {
     }
 
     const info = document.querySelector(".group-info");
-    if (info) {
-      if (alert.previousElementSibling !== info) {
-        info.insertAdjacentElement("afterend", alert);
-      }
-      return true;
+    if (!info) {
+      return false;
     }
-    return false;
+    if (alert.previousElementSibling !== info) {
+      info.insertAdjacentElement("afterend", alert);
+    }
+    return true;
   };
 
   const syncAlert = (isManagedPage) => {
@@ -189,10 +200,11 @@ export default apiInitializer((api) => {
     const lock = show && !unlocked;
 
     document.body.classList.toggle("maker-id-locked", lock);
-    document.body.classList.toggle(
-      "maker-id-locked-membership",
-      lock && /\/manage\/membership/.test(window.location.pathname)
-    );
+    const dimForm = lock && /\/manage\/membership/.test(window.location.pathname);
+    document.body.classList.toggle("maker-id-locked-membership", dimForm);
+    document.querySelectorAll(".user-content form.groups-form").forEach((form) => {
+      form.inert = dimForm;
+    });
 
     let alert = document.querySelector(".maker-id-alert");
     if (!show) {

@@ -9,7 +9,7 @@ A Discourse theme component that marks groups whose membership is synced from Ma
 
 ## Hiding manual controls
 
-On a managed group's page, admins and owners see an alert ("Membership is managed by Maker ID") and these controls are hidden until they click "Edit anyway": Add Users, Invite, the member menu, bulk select, Delete, and the membership settings form. The controls are hidden again on every page view. Turn this off with `lock_controls`.
+On a managed group's page, admins and owners see an alert ("Membership is managed by Maker ID") and these controls are hidden until they click "Edit anyway": Add Users, Invite, the member menu, bulk select, Delete, and the membership settings form (greyed out, not hidden). The controls are hidden again on every page view. Turn this off with `lock_controls`.
 
 ## Settings
 
