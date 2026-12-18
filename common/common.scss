@@ -14,12 +14,6 @@
   &__icon {
     flex: 0 0 auto;
   }
-
-  // Group page: sits on its own line under the @handle, flush left.
-  &--page {
-    display: flex;
-    margin: 0.4em 0 0;
-  }
 }
 
 // Hide the stock Closed / Join label next to our badge on group cards.

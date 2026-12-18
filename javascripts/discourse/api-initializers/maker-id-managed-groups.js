@@ -250,26 +250,10 @@ export default apiInitializer((api) => {
       );
     });
 
-    // Group page: badge under the @handle, plus the alert hiding manual controls.
+    // Group page: the alert hiding manual controls.
     const current = currentGroupName();
     const isGroupPage = !!current && !document.querySelector(".group-box");
     const isManagedPage = isGroupPage && names.has(current.toLowerCase());
-
-    if (isGroupPage && settings.show_on_group_page) {
-      const details = document.querySelector(".group-info-details");
-      const anchor =
-        details?.querySelector(".group-info-mention-name") ||
-        details?.querySelector(".group-info-name");
-      if (details && anchor) {
-        syncBadge(
-          details,
-          ":scope > .maker-id-managed--page",
-          "maker-id-managed--page",
-          isManagedPage,
-          (badge) => anchor.insertAdjacentElement("afterend", badge)
-        );
-      }
-    }
 
     syncAlert(isManagedPage);
   }

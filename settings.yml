@@ -6,10 +6,6 @@ tooltip_text:
   type: string
   default: "Membership is synced automatically from Maker ID, so it cannot be changed here."
   description: "Tooltip shown when hovering the badge."
-show_on_group_page:
-  type: bool
-  default: true
-  description: "Also show the badge beside the group name on the group's own page."
 lock_controls:
   type: bool
   default: true

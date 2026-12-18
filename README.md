@@ -1,6 +1,6 @@
 # Maker ID Managed Groups
 
-A Discourse theme component that marks groups whose membership is synced from Maker ID (SCIM). On the groups page the "Closed" or "Join" label is replaced with a sync icon and "Managed by Maker ID". The same badge shows under the group name on the group's own page.
+A Discourse theme component that marks groups whose membership is synced from Maker ID (SCIM). On the groups page the "Closed" or "Join" label is replaced with a sync icon and "Managed by Maker ID".
 
 ## How it finds managed groups
 
@@ -15,7 +15,6 @@ On a managed group's page, admins and owners see an alert ("Membership is manage
 
 * `label_text`: badge text, default "Managed by Maker ID".
 * `tooltip_text`: hover text.
-* `show_on_group_page`: also show the badge on the group's own page.
 * `lock_controls`, `alert_title`, `alert_text`, `unlock_button_text`, `lock_button_text`: the alert and its buttons.
 
 ## Install
